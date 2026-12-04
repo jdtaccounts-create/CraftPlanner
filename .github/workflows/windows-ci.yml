@@ -34,8 +34,34 @@ jobs:
           git config --global url."https://github.com/".insteadOf ssh://git@github.com/
           git config --global --add url."https://github.com/".insteadOf git@github.com:
 
+      - name: Configure private DofusCompanionUI access
+        shell: bash
+        env:
+          DOFUSCOMPANION_UI_READ_TOKEN: ${{ secrets.DOFUSCOMPANION_UI_READ_TOKEN }}
+        run: |
+          if [[ -n "$DOFUSCOMPANION_UI_READ_TOKEN" ]]; then
+            auth_url="https://x-access-token:$DOFUSCOMPANION_UI_READ_TOKEN@github.com/jdtaccounts-create/DofusCompanionUI.git"
+            git config --global "url.${auth_url}.insteadOf" "ssh://git@github.com/jdtaccounts-create/DofusCompanionUI.git"
+            git config --global --add "url.${auth_url}.insteadOf" "https://github.com/jdtaccounts-create/DofusCompanionUI.git"
+            git config --global --add "url.${auth_url}.insteadOf" "git@github.com:jdtaccounts-create/DofusCompanionUI.git"
+          elif ! git ls-remote https://github.com/jdtaccounts-create/DofusCompanionUI.git HEAD >/dev/null 2>&1; then
+            echo "::error title=Private UI dependency::Set the DOFUSCOMPANION_UI_READ_TOKEN Actions secret with Contents: Read access to DofusCompanionUI."
+            exit 1
+          fi
+
       - name: Install npm dependencies
         run: npm ci
+
+      - name: Remove temporary private dependency credentials
+        if: always()
+        shell: bash
+        env:
+          DOFUSCOMPANION_UI_READ_TOKEN: ${{ secrets.DOFUSCOMPANION_UI_READ_TOKEN }}
+        run: |
+          if [[ -n "$DOFUSCOMPANION_UI_READ_TOKEN" ]]; then
+            auth_url="https://x-access-token:$DOFUSCOMPANION_UI_READ_TOKEN@github.com/jdtaccounts-create/DofusCompanionUI.git"
+            git config --global --unset-all "url.${auth_url}.insteadOf" || true
+          fi
 
       - name: Run application tests
         run: npm test

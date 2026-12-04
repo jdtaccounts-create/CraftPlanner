@@ -27,7 +27,7 @@ CraftPlanner. `item-card` expérimental n’est pas utilisé.
 - L’app lit le verrou commun sans l’écrire ni supprimer un verrou expiré.
 - L’updater Tauri d’exécution, ses dépendances et ses commandes sont retirés.
 - Les paramètres de signature, `createUpdaterArtifacts` et `latest.json` sont conservés pour que DofusCompanion puisse installer la release signée.
-- La dépendance UI est épinglée en HTTPS au commit `092485a5a610c41fcaf20c19daba1cf51f44d499` de la branche de revue DofusCompanionUI. GitHub Actions ne peut pas lire le dépôt tant qu’il reste privé sans jeton de lecture inter-dépôts; après la publication publique prévue, cette référence sera accessible anonymement.
+- La dépendance UI est épinglée au commit 092485a5a610c41fcaf20c19daba1cf51f44d499. Pour garder DofusCompanionUI privé, le workflow utilise DOFUSCOMPANION_UI_READ_TOKEN, un secret GitHub Actions limité à Contents: Read sur ce dépôt.
 
 ## Suivi
 
