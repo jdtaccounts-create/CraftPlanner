@@ -1,5 +1,5 @@
 import type { CatalogData, ResourceOrigin, HarvestableResource } from '../domain/types'
-import { loadStoredCatalog, saveStoredCatalog } from './storage'
+import { loadStoredCatalog } from './storage'
 import { applyCuratedOverrides } from './curated'
 
 async function loadSortMetadata(): Promise<Pick<CatalogData, 'sortMetadata'>> {
@@ -10,23 +10,19 @@ async function loadSortMetadata(): Promise<Pick<CatalogData, 'sortMetadata'>> {
   return { sortMetadata: { harvestables, resourceOrigins } }
 }
 
-function stripBundledImagePaths(data: CatalogData): { data: CatalogData; changed: boolean } {
-  let changed = false
+function stripBundledImagePaths(data: CatalogData): CatalogData {
   const items = Object.fromEntries(Object.entries(data.items || {}).map(([id, item]) => {
     if (!item.image_path || item.image_path.startsWith('http://') || item.image_path.startsWith('https://')) return [id, item]
-    changed = true
     return [id, { ...item, image_path: '' }]
   }))
-  return { data: changed ? { ...data, items } : data, changed }
+  return { ...data, items }
 }
 
 export async function loadCatalogData(): Promise<CatalogData> {
   const stored = await loadStoredCatalog().catch(() => null)
   const sortMetadata = await loadSortMetadata()
   if (stored) {
-    const repaired = stripBundledImagePaths(stored)
-    if (repaired.changed) await saveStoredCatalog(repaired.data).catch(() => {})
-    return applyCuratedOverrides({ ...repaired.data, ...sortMetadata })
+    return applyCuratedOverrides({ ...stripBundledImagePaths(stored), ...sortMetadata })
   }
   return applyCuratedOverrides({
     items: {},

@@ -1,32 +1,35 @@
-# Publication CraftPlanner
+# Publication de CraftPlanner
 
-## Identité
+## Identité et signatures
 
-- Dépôt local : `D:\GitHub\CraftPlanner`
 - Dépôt GitHub : `jdtaccounts-create/CraftPlanner`
 - Identifiant Tauri : `fr.moufle.craftplanner`
-- Clé privée updater locale : `C:\Users\Moufle\.tauri\updater-keys\craftplanner.key`
-- Clé publique updater locale : `C:\Users\Moufle\.tauri\updater-keys\craftplanner.key.pub`
+- Clé privée de signature locale : `C:\Users\Moufle\.tauri\updater-keys\craftplanner.key`
+- Clé publique : enregistrée dans `src-tauri/tauri.conf.json`
 
-Le contenu de la clé privée ne doit jamais être affiché ni commité.
+Ne jamais afficher ni commiter le contenu de la clé privée. La clé sert à signer
+les artefacts de release consommés par DofusCompanion.
 
-## Checklist
+## Chaîne de release
 
-1. Fermer toute instance lancée de l'application.
-2. Mettre à jour la version dans `package.json`, `package-lock.json`, `src-tauri/Cargo.toml` et `src-tauri/tauri.conf.json`.
-3. Vérifier que `src-tauri/tauri.conf.json` contient la clé publique updater.
-4. Exécuter les tests et le build frontend.
-5. Charger la clé privée dans `TAURI_SIGNING_PRIVATE_KEY` uniquement pour la durée du build Tauri.
-6. Générer les bundles Windows et les artefacts updater.
-7. Générer ou vérifier `latest.json`.
-8. Publier l'installateur NSIS, le MSI, les signatures et `latest.json` dans la release GitHub correspondant au tag.
+1. Mettre à jour la version dans `package.json`, `package-lock.json`, `src-tauri/Cargo.toml` et `src-tauri/tauri.conf.json`.
+2. Exécuter `npm run build` et les vérifications de release prévues sous Windows.
+3. Charger `TAURI_SIGNING_PRIVATE_KEY` seulement pendant la création du paquet signé.
+4. Générer l’installateur Windows signé et ses artefacts Tauri updater.
+5. Générer/vérifier `latest.json`, qui décrit l’installateur et sa signature.
+6. Joindre l’installateur et `latest.json` à la release GitHub de la version.
 
-## Commandes
+Le format d’artefacts signés, la clé publique, `createUpdaterArtifacts` et
+`release:latest` restent nécessaires au canal consommé par DofusCompanion.
+CraftPlanner ne contient plus l’updater Tauri d’exécution : seul DofusCompanion
+recherche, télécharge et installe les versions de CraftPlanner. Les informations
+`plugins.updater` dans la configuration préservent la compatibilité des artefacts;
+l’interface de CraftPlanner ne consulte pas ce flux.
+
+## Commandes Windows
 
 ```powershell
-npm install
-npm test
-npm run smoke
+npm ci
 npm run build
 
 $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content -Raw "C:\Users\Moufle\.tauri\updater-keys\craftplanner.key"
@@ -36,12 +39,18 @@ Remove-Item Env:\TAURI_SIGNING_PRIVATE_KEY
 npm run release:latest
 ```
 
-## Données locales
+Pour une réinstallation silencieuse locale de l’installateur NSIS, utiliser
+`/S /currentuser`.
 
-L'application utilise `%LOCALAPPDATA%\DofusCompanionData` pour la base DofusDB commune et les images utiles. Ce dossier n'est pas supprimé par l'installeur ou le désinstalleur afin d'éviter d'effacer des données encore utilisées par d'autres outils locaux.
 
-Pour tester une réinstallation silencieuse locale, utiliser l'installateur NSIS avec `/S /currentuser`. Le flag `/currentuser` force la restauration correcte des clés Windows de désinstallation pour l'installation utilisateur. L'auto-update Tauri transmet aussi ce flag via `plugins.updater.windows.installerArgs`.
+Avant une release ou une CI isolée, remplacer la dépendance locale temporaire
+`file:../DofusCompanionUI-rebuild` par une référence versionnée distribuée du
+package partagé, puis mettre à jour `package-lock.json`. Le lien local ne se
+résout que dans les worktrees de ce workspace.
 
-Les mises à jour automatiques utilisent le verrou commun `%LOCALAPPDATA%\DofusCompanionData\sync.lock` avec la phase `app-update`. Cela évite que plusieurs apps installent une mise à jour en même temps ou qu'une mise à jour se superpose à une synchronisation de données.
+## Données partagées
 
-Après une synchronisation réussie, l'application nettoie les images partagées devenues obsolètes.
+CraftPlanner lit le catalogue et les images de
+`%LOCALAPPDATA%\DofusCompanionData`. DofusCompanion possède la synchronisation,
+les verrous de synchronisation et l’installation/mise à jour des applications.
+CraftPlanner conserve son plan, son thème et son état local.

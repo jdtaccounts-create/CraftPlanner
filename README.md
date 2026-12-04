@@ -8,7 +8,7 @@ CraftPlanner est une application desktop communautaire, gratuite et non officiel
 
 CraftPlanner transforme une liste libre d'objets DOFUS en plan de collecte et de fabrication exploitable. L'application reconnaît les items, additionne les doublons, ajoute les panoplies complètes et décompose récursivement les recettes pour distinguer ce qui doit être crafté de ce qui doit être directement obtenu.
 
-La recherche, les calculs et les images utilisent une base locale commune stockée dans le profil Windows de l'utilisateur. Au lancement, l'application vérifie les données DofusDB, complète ce qui manque et reste utilisable hors ligne une fois la synchronisation terminée.
+La recherche, les calculs et les images lisent la base commune entretenue par DofusCompanion dans le profil Windows de l'utilisateur. CraftPlanner attend qu'une opération commune déjà en cours se termine avant de relire le catalogue. Si le catalogue n'est pas encore présent, lancez DofusCompanion pour synchroniser les données.
 
 ## Fonctionnalités
 
@@ -23,8 +23,8 @@ La recherche, les calculs et les images utilisent une base locale commune stock�
 - Tri enrichi des ressources par récoltables, origines de monstres, familles, types et ordre alphabétique.
 - Liens directs vers les fiches DofusDB.
 - Modes clair et sombre.
-- Synchronisation automatique des données, recettes, panoplies et images utiles.
-- Mises à jour automatiques signées.
+- Lecture du catalogue et des images partagés, sans copie complète ni moteur de synchronisation dans CraftPlanner.
+- Mises à jour de CraftPlanner gérées par DofusCompanion à partir des releases signées.
 
 ## Utilisation
 
@@ -43,17 +43,13 @@ La base locale commune est stockée dans :
 %LOCALAPPDATA%\DofusCompanionData
 ```
 
-Elle contient le catalogue DofusDB synchronisé, les recettes, les panoplies, les images utiles et les échecs d'images déjà connus. Les images inutiles ou devenues obsolètes sont nettoyées après une synchronisation réussie.
+Elle contient le catalogue DofusDB, les recettes, les panoplies et les images utiles entretenus par DofusCompanion. CraftPlanner lit le catalogue et les images, et n'écrit ni ne supprime ces fichiers partagés. Il attend le verrou `sync.lock` avant de relire les données si DofusCompanion ou un installateur effectue une opération commune.
 
-Les données manuelles propres au fonctionnement de l'application restent séparées des données automatiquement synchronisables afin qu'une mise à jour ne les écrase pas.
+Les listes sélectionnées, les quantités possédées et les cases de craft restent dans l'état local `craftplanner-state`. Les exclusions de recettes et d'items, les remplacements de catalogue et les métadonnées de tri restent des fichiers propres à CraftPlanner sous `public/data`. Ils ne sont pas remplacés par la synchronisation commune.
 
-## Télécharger
+## Installation et mise à jour
 
-La dernière version Windows et ses notes sont disponibles dans les [releases GitHub](https://github.com/jdtaccounts-create/CraftPlanner/releases/latest).
-
-Fichier recommandé :
-
-- `CraftPlanner_x.x.x_x64-setup.exe` pour l'installation classique Windows.
+Installez et mettez à jour CraftPlanner depuis [DofusCompanion](https://github.com/jdtaccounts-create/DofusCompanion). Le launcher récupère les releases signées et gère leur installation.
 
 ## Désinstallation
 
@@ -76,6 +72,8 @@ npm run dev
 ```
 
 Ouvrir ensuite `http://127.0.0.1:5175`.
+
+Le workflow GitHub Actions `Windows CI` exécute les tests et compile l'application sur un runner Windows MSVC, sans produire ni publier de release.
 
 ## Publication
 
