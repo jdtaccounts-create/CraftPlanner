@@ -21,7 +21,7 @@
     "@tauri-apps/api": "^2.11.0",
     "quasar": "^2.19.3",
     "vue": "^3.5.12",
-    "@dofus-companion/ui": "file:../DofusCompanionUI-rebuild"
+    "@dofus-companion/ui": "git+https://github.com/jdtaccounts-create/DofusCompanionUI.git#092485a5a610c41fcaf20c19daba1cf51f44d499"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.1",
