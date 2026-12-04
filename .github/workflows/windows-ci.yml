@@ -77,4 +77,12 @@ jobs:
         run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
 
       - name: Build the Windows application without packaging
-        run: npm run tauri -- build --no-bundle
+        run: npm run tauri -- build --bundles nsis --config src-tauri/tauri.ci.conf.json
+
+      - name: Upload Windows test installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: CraftPlanner-Windows-${{ github.sha }}
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 30
