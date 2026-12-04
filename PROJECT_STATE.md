@@ -20,7 +20,7 @@ La dépendance UI est maintenant épinglée en HTTPS au commit `092485a5a610c41f
 - Build de DofusCompanionUI : **PASS** (`npm run build`, typecheck, bundle Vite et déclarations de types).
 - `npm run build` de CraftPlanner : **PASS** (Vite; bundle principal 615.29 kB, warning threshold 500 kB).
 - `rustfmt`, `cargo metadata`, JSON Tauri et `git diff --check` : **PASS**.
-- Build natif Windows / installateur signé : en attente du résultat GitHub Actions; le dépôt partagé reste privé et nécessite un accès inter-dépôts pour cette CI.
+- GitHub Actions Windows : **bloqué avant compilation** dans `npm ci`; DofusCompanionUI répond « Repository not found » au runner anonyme parce que le dépôt est privé. La réécriture SSH vers HTTPS est en place; relancer après publication publique ou configuration d’un jeton inter-dépôts.
 - Revue visuelle humaine : en attente; les nouveaux contrôles restent expérimentaux.
 - Aucune suite de tests n’a été exécutée dans cette passe.
 - Branche de revue poussée sur le dépôt GitHub existant; aucune visibilité modifiée, aucune signature ou release créée.
