@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "CraftPlanner",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "identifier": "fr.moufle.craftplanner",
   "build": {
     "frontendDist": "../dist",
@@ -43,7 +43,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDUzMzQyNDU0RTZFMUNENkIKUldScnplSG1WQ1EwVXpmSElFQ3k1QmJsUkhmOTJCZzlYVlhubW0yUmttU1o4MEZhemdMaHdUUFQK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgzODE1NTc0NzlBQURCMjUKUldRbDI2cDVkRldCZzIxQitsQlpqcTVtbVBrS2lTTjNNV2ZML2F5b0QyUCtvYkludzVhdVhIVDMK",
       "endpoints": [
         "https://github.com/jdtaccounts-create/CraftPlanner/releases/latest/download/latest.json"
       ],
