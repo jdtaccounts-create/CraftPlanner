@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "CraftPlanner",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "identifier": "fr.moufle.craftplanner",
   "build": {
     "frontendDist": "../dist",
@@ -30,10 +30,6 @@
     "active": true,
     "createUpdaterArtifacts": true,
     "targets": "all",
-    "resources": [
-      "resources/dofus-companion-sync.exe",
-      "resources/dofus-companion-sync.manifest.json"
-    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -53,7 +49,9 @@
       ],
       "windows": {
         "installMode": "quiet",
-        "installerArgs": ["/currentuser"]
+        "installerArgs": [
+          "/currentuser"
+        ]
       }
     }
   }

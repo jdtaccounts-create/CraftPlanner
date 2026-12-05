@@ -8,8 +8,5 @@
   "windows": [
     "main"
   ],
-  "permissions": [
-    "process:default",
-    "updater:default"
-  ]
+  "permissions": []
 }

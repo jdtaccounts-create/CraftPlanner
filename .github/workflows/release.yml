@@ -1,0 +1,102 @@
+name: Windows release
+
+'on':
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate release tag
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          $version = (Get-Content 'src-tauri/tauri.conf.json' | ConvertFrom-Json).version
+          if ($env:RELEASE_TAG -ne "v$version") {
+            throw "Tag $env:RELEASE_TAG does not match configured version v$version."
+          }
+
+      - name: Check updater signing key
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) {
+            throw 'Add the TAURI_SIGNING_PRIVATE_KEY repository secret before tagging a release.'
+          }
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Set up Rust for Windows MSVC
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Configure private DofusCompanionUI access
+        shell: bash
+        env:
+          DOFUSCOMPANION_UI_READ_TOKEN: ${{ secrets.DOFUSCOMPANION_UI_READ_TOKEN }}
+        run: |
+          if [[ -n "$DOFUSCOMPANION_UI_READ_TOKEN" ]]; then
+            auth_base="https://x-access-token:$DOFUSCOMPANION_UI_READ_TOKEN@github.com/"
+            if ! git ls-remote "${auth_base}jdtaccounts-create/DofusCompanionUI.git" HEAD >/dev/null 2>&1; then
+              echo "::error title=Private UI access denied::The Actions secret exists, but its token cannot read DofusCompanionUI. Verify the fine-grained token is active and grants Contents: Read to that repository."
+              exit 1
+            fi
+            git config --global "url.${auth_base}.insteadOf" "ssh://git@github.com/"
+            git config --global --add "url.${auth_base}.insteadOf" "https://github.com/"
+            git config --global --add "url.${auth_base}.insteadOf" "git@github.com:"
+          else
+            git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+            git config --global --add url."https://github.com/".insteadOf git@github.com:
+            if ! git ls-remote https://github.com/jdtaccounts-create/DofusCompanionUI.git HEAD >/dev/null 2>&1; then
+              echo "::error title=Private UI dependency::Set the DOFUSCOMPANION_UI_READ_TOKEN Actions secret with Contents: Read access to DofusCompanionUI."
+              exit 1
+            fi
+          fi
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Remove temporary private dependency credentials
+        if: always()
+        shell: bash
+        env:
+          DOFUSCOMPANION_UI_READ_TOKEN: ${{ secrets.DOFUSCOMPANION_UI_READ_TOKEN }}
+        run: |
+          if [[ -n "$DOFUSCOMPANION_UI_READ_TOKEN" ]]; then
+            auth_base="https://x-access-token:$DOFUSCOMPANION_UI_READ_TOKEN@github.com/"
+            git config --global --unset-all "url.${auth_base}.insteadOf" || true
+          fi
+          git config --global --unset-all "url.https://github.com/.insteadOf" || true
+
+      - name: Build and publish signed updater release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: CraftPlanner ${{ github.ref_name }}
+          releaseBody: Windows installer and signed updater manifest for this CraftPlanner release. DofusCompanion checks, downloads and installs application updates.
+          releaseDraft: false
+          prerelease: false
+          tauriScript: npm run tauri
+          includeUpdaterJson: true
+          args: --bundles nsis
